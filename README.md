@@ -4,21 +4,40 @@ A small web app for taking webcam photos with overlay images, sharing them in a 
 
 ## Run it
 
+You need Docker with Compose v2 (Docker Desktop on Windows and macOS).
+
+**macOS / Linux**
+
 ```sh
-make env    # creates .env from .env.example with random secrets (first run only)
+make env    # first run only: creates .env from .env.example with a random DB password
 make up     # same as: docker compose up --build -d
 ```
 
-- App: http://localhost:8080
-- Mailpit (catches every outgoing email in dev): http://localhost:8025
+**Windows (PowerShell), or anywhere without make**
 
-Other commands: `make logs`, `make down`, `make reset` (also deletes the database and uploads).
+```powershell
+Copy-Item .env.example .env    # then set DB_PASSWORD in .env to any random string
+docker compose up --build -d
+```
+
+Then open:
+
+- App: http://localhost:8080
+- Mailpit, which catches every email the app sends in development: http://localhost:8025
+
+`make logs` / `docker compose logs -f` shows the logs (they stay empty unless something goes wrong).
+`make down` stops everything; `make reset` (`docker compose down -v`) also deletes the database and the pictures.
+
+To send real emails instead, put an SMTP server's settings in `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`).
+
+The webcam needs a secure context: `http://localhost` counts as one. From another machine, use the upload button instead.
 
 ## Stack
 
 - **Server:** Node.js 26 LTS with built-in modules only (`node:http`, `node:crypto`, `node:zlib`, `node:fs`). No framework: the router, templates, sessions and multipart parser are written in this repo.
 - **Client:** plain HTML, CSS and JavaScript with browser APIs only.
 - **Database:** PostgreSQL 18.
+- **Image processing:** our own PNG decoder/encoder on `node:zlib` (`app/src/core/png.js`); overlays are merged on the server.
 - **Web server:** Nginx as a reverse proxy and static file server.
 
 ### npm dependencies and their PHP standard library equivalents
@@ -50,6 +69,10 @@ The subject allows a library only if PHP's standard library has an equivalent.
 ```sh
 cd app && node --test
 ```
+
+## Evaluation
+
+See [docs/evaluation.md](docs/evaluation.md) for a point-by-point walkthrough of the subject.
 
 ## Layout
 
