@@ -37,13 +37,16 @@ services:
     restart: unless-stopped
 
   db:
-    image: postgres:18-alpine
-    # The server logs only fatal problems; query errors are handled by the app.
+    image: postgres:18
+    # Quiet database: the setup script's chatter (stdout) is dropped, and the
+    # server itself only logs fatal problems (stderr is kept for those).
+    entrypoint: ["sh", "-c", "exec docker-entrypoint.sh \"$$@\" > /dev/null", "--"]
     command: ["postgres", "-c", "log_min_messages=fatal", "-c", "listen_addresses=0.0.0.0"]
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256 --no-locale --encoding=UTF8"
     volumes:
       - dbdata:/var/lib/postgresql
       - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
