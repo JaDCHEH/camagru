@@ -1,9 +1,10 @@
 import { query } from '../core/db.js';
 import { sendJson } from '../core/http.js';
 import { homeBody } from '../views/pages.js';
+import { OVERLAYS } from '../models/overlays.js';
 
 export async function home(req, res) {
-  await res.page(200, 'Home', homeBody());
+  await res.page(200, 'Home', homeBody({ overlays: OVERLAYS }));
 }
 
 export async function health(req, res) {
