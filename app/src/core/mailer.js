@@ -50,6 +50,16 @@ export const mails = {
     });
   },
 
+  reset(user, token) {
+    const url = `${APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
+    return sendMail({
+      to: user.email,
+      subject: 'Reset your Camagru password',
+      text: `Hi ${user.username},\n\nSomeone asked to reset the password of your Camagru account. Open this link to choose a new one (valid for 1 hour):\n${url}\n\nIf it wasn't you, ignore this email. Your password stays the same.`,
+      htmlBody: html`<p>Hi ${user.username},</p><p>Someone asked to reset the password of your Camagru account. The link is valid for 1 hour.</p>${button(url, 'Choose a new password')}<p>If it wasn't you, ignore this email. Your password stays the same.</p>`,
+    });
+  },
+
   alreadyRegistered(user) {
     const url = `${APP_URL}/forgot-password`;
     return sendMail({

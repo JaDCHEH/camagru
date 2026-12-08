@@ -13,9 +13,16 @@ export const router = new Router()
   .get('/', home)
   .get('/signup', guestOnly, auth.showSignup)
   .post('/signup', guestOnly, rateLimit('signup', 10, 15 * MINUTE), auth.signup)
-  .get('/verify', auth.verify);
+  .get('/verify', auth.verify)
+  .get('/login', guestOnly, auth.showLogin)
+  .post('/login', guestOnly, rateLimit('login', 10, 15 * MINUTE), auth.login)
+  .post('/logout', auth.logout)
+  .get('/forgot-password', guestOnly, auth.showForgot)
+  .post('/forgot-password', guestOnly, rateLimit('forgot', 5, 15 * MINUTE), auth.forgot)
+  .get('/reset-password', auth.showReset)
+  .post('/reset-password', rateLimit('reset', 10, 15 * MINUTE), auth.reset);
 
-const STATUS_TEXT = { 422: 'Please fix the form.', 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };
+const STATUS_TEXT = { 401: 'You need to log in.', 422: 'Please fix the form.', 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };
 
 async function sendError(req, res, status, message = STATUS_TEXT[status] || 'Error.') {
   if (res.headersSent) return res.end();

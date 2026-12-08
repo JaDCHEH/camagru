@@ -42,3 +42,7 @@ export async function createUser({ username, email, passwordHash }) {
 export async function markVerified(id) {
   await query('UPDATE users SET is_verified = true WHERE id = $1', [id]);
 }
+
+export async function updatePassword(id, passwordHash) {
+  await query('UPDATE users SET password_hash = $2 WHERE id = $1', [id, passwordHash]);
+}
