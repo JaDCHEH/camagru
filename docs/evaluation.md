@@ -74,8 +74,18 @@ Extra: rate limits on login, sign-up, reset, uploads and comments; no account en
 | Upload instead of webcam | "Upload an image instead" |
 | Delete only your own pictures | Delete button in your thumbnails (asks once more). Deleting someone else's id via the API returns 404 |
 
+## Bonus features
+
+| Bonus | How to show it | Code |
+|---|---|---|
+| AJAX exchanges | Like or comment in the gallery: the page doesn't reload (Network tab shows a JSON call). Pictures in the editor save and delete without reloads too. With JavaScript off, the same forms still work with normal page loads | `app/public/js/gallery.js`, JSON branches in `app/src/controllers/gallery.js` |
+| Live preview on the webcam | Pick an overlay in the editor: it appears on top of the live video. The final merge still happens on the server | `app/public/js/editor.js` |
+| Infinite pagination | Scroll down the gallery: the next pages load automatically from `/api/gallery?page=N`. The numbered links stay for browsers without JavaScript | `app/public/js/gallery.js` |
+| Share on social networks | Picture page: X, Facebook, Reddit and WhatsApp links, "Copy link", and the native share sheet on phones. Open Graph and Twitter card tags give a picture preview | `shareLinks()` in `app/src/views/gallery.js` |
+| Animated GIF | Editor → pick an overlay → "Record GIF": 12 webcam frames are sent as PNGs, and the server merges the overlay into each one and encodes the GIF with our own encoder (palette, dithering, LZW) | `app/src/core/gif.js`, `createGif()` in `app/src/controllers/editor.js` |
+
 ## Tests
 
 ```sh
-cd app && node --test     # router, templates, parsers, validators, scrypt, PNG codec
+cd app && node --test     # router, templates, parsers, validators, scrypt, PNG codec, GIF encoder
 ```

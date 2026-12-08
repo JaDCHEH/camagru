@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sendJson } from '../core/http.js';
 import { decode, encode, composite, PngError } from '../core/png.js';
+import { encodeGif, halve } from '../core/gif.js';
 import { OVERLAYS, findOverlay } from '../models/overlays.js';
 import { createImage, deleteOwned, imageUrl, listByUser } from '../models/image.js';
 import { editorBody } from '../views/editor.js';
@@ -12,6 +13,10 @@ const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const UPLOAD_DIR = path.join(APP_ROOT, 'uploads');
 export const PHOTO_WIDTH = 640;
 export const PHOTO_HEIGHT = 480;
+export const GIF_WIDTH = 320;
+export const GIF_HEIGHT = 240;
+const GIF_MIN_FRAMES = 2;
+const GIF_MAX_FRAMES = 16;
 
 // Overlays are decoded once and kept in memory.
 const overlayCache = new Map();
@@ -20,6 +25,12 @@ async function loadOverlay(overlay) {
     overlayCache.set(overlay.id, decode(await fs.readFile(path.join(APP_ROOT, overlay.file))));
   }
   return overlayCache.get(overlay.id);
+}
+
+const halfOverlayCache = new Map();
+async function loadHalfOverlay(overlay) {
+  if (!halfOverlayCache.has(overlay.id)) halfOverlayCache.set(overlay.id, halve(await loadOverlay(overlay)));
+  return halfOverlayCache.get(overlay.id);
 }
 
 function toJson(image) {
@@ -55,6 +66,39 @@ export async function create(req, res) {
   const filename = `${crypto.randomUUID()}.png`;
   await fs.writeFile(path.join(UPLOAD_DIR, filename), encode(merged), { flag: 'wx' });
 
+  const image = await createImage(req.user.id, filename);
+  return sendJson(res, 201, { image: toJson(image) });
+}
+
+// Animated GIF: the browser sends 320x240 PNG frames; the server merges the
+// overlay into every frame and encodes the GIF itself.
+export async function createGif(req, res) {
+  const overlay = findOverlay(req.body.overlay);
+  if (!overlay) return sendJson(res, 400, { error: 'Pick an overlay first.' });
+
+  const files = req.files.filter((f) => f.field === 'frames');
+  if (files.length < GIF_MIN_FRAMES || files.length > GIF_MAX_FRAMES) {
+    return sendJson(res, 400, { error: `Send between ${GIF_MIN_FRAMES} and ${GIF_MAX_FRAMES} frames.` });
+  }
+
+  const top = await loadHalfOverlay(overlay);
+  const frames = [];
+  for (const file of files) {
+    let frame;
+    try {
+      frame = decode(file.data);
+    } catch (err) {
+      if (err instanceof PngError) return sendJson(res, 400, { error: 'Every frame must be a valid PNG image.' });
+      throw err;
+    }
+    if (frame.width !== GIF_WIDTH || frame.height !== GIF_HEIGHT) {
+      return sendJson(res, 400, { error: `Frames must be ${GIF_WIDTH}x${GIF_HEIGHT} pixels.` });
+    }
+    frames.push(composite(frame, top));
+  }
+
+  const filename = `${crypto.randomUUID()}.gif`;
+  await fs.writeFile(path.join(UPLOAD_DIR, filename), encodeGif(frames, { delayCs: 15 }), { flag: 'wx' });
   const image = await createImage(req.user.id, filename);
   return sendJson(res, 201, { image: toJson(image) });
 }

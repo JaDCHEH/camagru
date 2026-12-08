@@ -4,6 +4,7 @@ function thumb(image) {
   return html`
     <li class="thumb" data-id="${image.id}">
       <img src="${image.url}" alt="Your picture" width="640" height="480" loading="lazy">
+      ${image.url.endsWith('.gif') ? html`<span class="badge">GIF</span>` : ''}
       <button type="button" class="thumb-delete" data-id="${image.id}">Delete</button>
     </li>`;
 }
@@ -22,6 +23,7 @@ export function editorBody({ overlays, images }) {
 
         <div class="controls">
           <button type="button" id="capture" disabled>Take picture</button>
+          <button type="button" id="record-gif" class="button-secondary" disabled>Record GIF</button>
           <label class="button button-secondary" for="upload">Upload an image instead</label>
           <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif" class="visually-hidden">
           <button type="button" id="use-webcam" class="button-secondary" hidden>Back to webcam</button>
@@ -50,5 +52,6 @@ export function editorBody({ overlays, images }) {
       </aside>
     </div>
     <canvas id="canvas" width="640" height="480" hidden></canvas>
+    <canvas id="gif-canvas" width="320" height="240" hidden></canvas>
     <script src="/assets/js/editor.js" defer></script>`;
 }

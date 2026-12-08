@@ -17,7 +17,7 @@ function nav(user, csrfToken) {
     </form>`;
 }
 
-export function layout({ title, body, user = null, csrfToken = '', flashes = [] }) {
+export function layout({ title, body, meta = null, user = null, csrfToken = '', flashes = [] }) {
   return html`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +25,8 @@ export function layout({ title, body, user = null, csrfToken = '', flashes = [] 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="${csrfToken}">
   <title>${title} · Camagru</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  ${meta ? Object.entries(meta).map(([k, v]) => html`<meta ${k.startsWith('og:') ? html`property` : html`name`}="${k}" content="${v}">
+  `) : ''}  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/main.css">
 </head>
 <body>

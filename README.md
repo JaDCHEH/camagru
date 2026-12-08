@@ -37,7 +37,8 @@ The webcam needs a secure context: `http://localhost` counts as one. From anothe
 - **Server:** Node.js 26 LTS with built-in modules only (`node:http`, `node:crypto`, `node:zlib`, `node:fs`). No framework: the router, templates, sessions and multipart parser are written in this repo.
 - **Client:** plain HTML, CSS and JavaScript with browser APIs only.
 - **Database:** PostgreSQL 18.
-- **Image processing:** our own PNG decoder/encoder on `node:zlib` (`app/src/core/png.js`); overlays are merged on the server.
+- **Image processing:** our own PNG decoder/encoder on `node:zlib` (`app/src/core/png.js`) and animated GIF encoder (`app/src/core/gif.js`); overlays are merged on the server.
+- **Bonuses:** AJAX likes/comments, live overlay preview, infinite scroll, social sharing, animated GIFs.
 - **Web server:** Nginx as a reverse proxy and static file server.
 
 ### npm dependencies and their PHP standard library equivalents

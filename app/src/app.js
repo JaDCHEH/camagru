@@ -15,6 +15,7 @@ const MINUTE = 60 * 1000;
 export const router = new Router()
   .get('/', gallery.index)
   .get('/images/:id', gallery.show)
+  .get('/api/gallery', gallery.api)
   .post('/images/:id/like', requireAuth, rateLimit('like', 120, MINUTE), gallery.like)
   .post('/images/:id/comments', requireAuth, rateLimit('comment', 20, MINUTE), gallery.comment)
   .get('/signup', guestOnly, auth.showSignup)
@@ -34,6 +35,7 @@ export const router = new Router()
   .get('/confirm-email', profile.confirmEmailChange)
   .get('/editor', requireAuth, editor.show)
   .post('/api/images', requireAuth, rateLimit('create-image', 30, MINUTE), editor.create)
+  .post('/api/images/gif', requireAuth, rateLimit('create-gif', 10, MINUTE), editor.createGif)
   .post('/api/images/:id/delete', requireAuth, editor.remove);
 
 const STATUS_TEXT = { 401: 'You need to log in.', 422: 'Please fix the form.', 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };

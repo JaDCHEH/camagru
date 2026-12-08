@@ -24,7 +24,7 @@ export async function bodyParser(req, res, next) {
   const type = header.toLowerCase();
   if (type.startsWith('multipart/form-data')) {
     // The boundary is case-sensitive: parse it from the original header.
-    const { fields, files } = parseMultipart(await readBody(req, UPLOAD_LIMIT), header);
+    const { fields, files } = parseMultipart(await readBody(req, UPLOAD_LIMIT), header, { maxFiles: 16 });
     req.body = fields;
     req.files = files;
   } else if (type.startsWith('application/json')) {
@@ -51,9 +51,9 @@ export async function session(req, res, next) {
     if (!req.user) await req.session.logout();
   }
 
-  res.page = async (status, title, body) => {
+  res.page = async (status, title, body, meta = null) => {
     const flashes = await req.session.consumeFlashes();
-    sendHtml(res, status, layout({ title, body, user: req.user, csrfToken: req.session.csrfToken, flashes }));
+    sendHtml(res, status, layout({ title, body, meta, user: req.user, csrfToken: req.session.csrfToken, flashes }));
   };
   return next();
 }

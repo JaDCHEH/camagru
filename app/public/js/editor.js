@@ -20,6 +20,11 @@
   var noThumbs = document.getElementById('no-thumbs');
   var canvas = document.getElementById('canvas');
   var ctx = canvas.getContext('2d');
+  var gifBtn = document.getElementById('record-gif');
+  var gifCanvas = document.getElementById('gif-canvas');
+  var gifCtx = gifCanvas.getContext('2d');
+  var GIF_FRAMES = 12;
+  var GIF_INTERVAL_MS = 150;
 
   var source = null; // 'webcam' | 'upload' | null
   var webcamReady = false;
@@ -36,6 +41,8 @@
 
   function refreshButton() {
     captureBtn.disabled = busy || !selectedOverlay() || !source;
+    gifBtn.disabled = busy || !selectedOverlay() || source !== 'webcam';
+    gifBtn.title = source === 'webcam' ? '' : 'Animated GIFs need the webcam';
     captureBtn.textContent = source === 'upload' ? 'Create picture' : 'Take picture';
   }
 
@@ -141,31 +148,35 @@
   // --- Capture ----------------------------------------------------------------
 
   // canvas.toBlob is missing in Chrome < 50: fall back to a data URL.
-  function canvasToBlob(callback) {
-    if (canvas.toBlob) {
-      canvas.toBlob(callback, 'image/png');
+  function canvasToBlob(callback, target) {
+    var c = target || canvas;
+    if (c.toBlob) {
+      c.toBlob(callback, 'image/png');
       return;
     }
-    var bytes = atob(canvas.toDataURL('image/png').split(',')[1]);
+    var bytes = atob(c.toDataURL('image/png').split(',')[1]);
     var array = new Uint8Array(bytes.length);
     for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
     callback(new Blob([array], { type: 'image/png' }));
   }
 
   // Draws the source onto the 640x480 canvas, cropped to fill ("cover").
-  function drawCover(el, srcW, srcH, mirror) {
-    var scale = Math.max(WIDTH / srcW, HEIGHT / srcH);
+  function drawCover(el, srcW, srcH, mirror, target, targetW, targetH) {
+    var c = target || ctx;
+    var W = targetW || WIDTH;
+    var H = targetH || HEIGHT;
+    var scale = Math.max(W / srcW, H / srcH);
     var w = srcW * scale;
     var h = srcH * scale;
-    ctx.save();
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    c.save();
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, W, H);
     if (mirror) {
-      ctx.translate(WIDTH, 0);
-      ctx.scale(-1, 1);
+      c.translate(W, 0);
+      c.scale(-1, 1);
     }
-    ctx.drawImage(el, (WIDTH - w) / 2, (HEIGHT - h) / 2, w, h);
-    ctx.restore();
+    c.drawImage(el, (W - w) / 2, (H - h) / 2, w, h);
+    c.restore();
   }
 
   captureBtn.addEventListener('click', function () {
@@ -214,6 +225,59 @@
     });
   });
 
+  // --- Animated GIF -------------------------------------------------------------
+
+  gifBtn.addEventListener('click', function () {
+    var overlay = selectedOverlay();
+    if (!overlay || source !== 'webcam' || busy) return;
+    busy = true;
+    refreshButton();
+    var blobs = [];
+    var captured = 0;
+
+    function grab() {
+      drawCover(video, video.videoWidth, video.videoHeight, true, gifCtx, 320, 240);
+      captured += 1;
+      setStatus('Recording GIF… ' + captured + '/' + GIF_FRAMES);
+      var index = captured - 1;
+      canvasToBlob(function (blob) {
+        blobs[index] = blob;
+        if (blobs.filter(Boolean).length === GIF_FRAMES) send();
+      }, gifCanvas);
+      if (captured < GIF_FRAMES) setTimeout(grab, GIF_INTERVAL_MS);
+    }
+
+    function send() {
+      setStatus('Creating your GIF…');
+      var form = new FormData();
+      form.append('overlay', overlay.value);
+      blobs.forEach(function (blob, i) { form.append('frames', blob, 'frame' + i + '.png'); });
+      fetch('/api/images/gif', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': csrfToken, Accept: 'application/json' },
+        body: form,
+        credentials: 'same-origin',
+      })
+        .then(function (res) {
+          return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+        })
+        .then(function (result) {
+          if (!result.ok) throw new Error(result.data.error || 'Upload failed.');
+          addThumb(result.data.image, true);
+          setStatus('Saved! Your GIF is now in the gallery.');
+        })
+        .catch(function (err) {
+          setStatus(err.message || 'Something went wrong. Try again.', true);
+        })
+        .then(function () {
+          busy = false;
+          refreshButton();
+        });
+    }
+
+    grab();
+  });
+
   // --- Thumbnails ---------------------------------------------------------------
 
   function addThumb(image, prepend) {
@@ -231,6 +295,12 @@
     btn.setAttribute('data-id', String(image.id));
     btn.textContent = 'Delete';
     li.appendChild(img);
+    if (/\.gif$/.test(image.url)) {
+      var badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = 'GIF';
+      li.appendChild(badge);
+    }
     li.appendChild(btn);
     if (prepend && thumbs.firstChild) thumbs.insertBefore(li, thumbs.firstChild);
     else thumbs.appendChild(li);
