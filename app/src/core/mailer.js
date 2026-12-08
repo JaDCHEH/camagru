@@ -79,6 +79,17 @@ export const mails = {
     });
   },
 
+  newComment({ author, commenter, imageId, body }) {
+    const url = `${APP_URL}/images/${imageId}`;
+    const excerpt = body.length > 300 ? `${body.slice(0, 300)}…` : body;
+    return sendMail({
+      to: author.email,
+      subject: `${commenter} commented on your picture`,
+      text: `Hi ${author.username},\n\n${commenter} commented on your picture:\n\n"${excerpt}"\n\nSee it here: ${url}\n\nYou can turn these emails off in your profile.`,
+      htmlBody: html`<p>Hi ${author.username},</p><p><strong>${commenter}</strong> commented on your picture:</p><blockquote style="border-left: 3px solid #f5b700; margin: 0; padding: 4px 12px; white-space: pre-line;">${excerpt}</blockquote>${button(url, 'See the picture')}<p style="font-size: 13px; color: #6e6e73;">You can turn these emails off in your profile.</p>`,
+    });
+  },
+
   alreadyRegistered(user) {
     const url = `${APP_URL}/forgot-password`;
     return sendMail({

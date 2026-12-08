@@ -124,3 +124,32 @@ label.button { cursor: pointer; }
   .thumbs { flex-direction: row; overflow-x: auto; max-height: none; }
   .thumb { flex: 0 0 160px; }
 }
+
+.gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.gallery-head h1 { margin: 0; }
+.gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.card-image img, .image-full { width: 100%; height: auto; display: block; background: #eee; }
+.card-body { padding: 0.75rem 0.9rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.card-meta { color: var(--muted); font-size: 0.95rem; }
+.card-meta strong { color: var(--fg); }
+.card-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.stat { color: var(--fg); text-decoration: none; font-size: 0.95rem; }
+a.stat:hover { color: var(--accent); }
+.like-button { background: #fff; color: var(--fg); border-color: var(--border); padding: 0.3rem 0.7rem; font-size: 0.95rem; }
+.like-button.liked { color: #d6336c; border-color: #f3b3c9; background: #fff0f5; }
+.empty { text-align: center; padding: 3rem 0; color: var(--muted); }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 1.25rem; margin: 2rem 0 0.5rem; }
+.pagination a { color: var(--fg); }
+.pagination .disabled { color: var(--border); }
+
+.image-page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.75rem; }
+.image-full { border-radius: var(--radius); }
+.comments h2 { font-size: 1.15rem; }
+.comment-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.comment { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.comment-meta { color: var(--muted); font-size: 0.85rem; }
+.comment-meta strong { color: var(--fg); }
+.comment-body { margin: 0.3rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.comment-form textarea { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+.field.has-error textarea { border-color: #b3261e; }

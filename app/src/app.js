@@ -4,7 +4,8 @@ import { sendHtml, sendJson } from './core/http.js';
 import { bodyParser, csrf, guestOnly, rateLimit, requireAuth, session, wantsJson } from './core/middleware.js';
 import { layout } from './views/layout.js';
 import { errorBody } from './views/pages.js';
-import { home, health } from './controllers/home.js';
+import { health } from './controllers/home.js';
+import * as gallery from './controllers/gallery.js';
 import * as auth from './controllers/auth.js';
 import * as profile from './controllers/profile.js';
 import * as editor from './controllers/editor.js';
@@ -12,7 +13,10 @@ import * as editor from './controllers/editor.js';
 const MINUTE = 60 * 1000;
 
 export const router = new Router()
-  .get('/', home)
+  .get('/', gallery.index)
+  .get('/images/:id', gallery.show)
+  .post('/images/:id/like', requireAuth, rateLimit('like', 120, MINUTE), gallery.like)
+  .post('/images/:id/comments', requireAuth, rateLimit('comment', 20, MINUTE), gallery.comment)
   .get('/signup', guestOnly, auth.showSignup)
   .post('/signup', guestOnly, rateLimit('signup', 10, 15 * MINUTE), auth.signup)
   .get('/verify', auth.verify)
