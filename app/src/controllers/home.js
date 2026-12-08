@@ -1,9 +1,9 @@
 import { query } from '../core/db.js';
-import { sendHtml, sendJson } from '../core/http.js';
-import { homePage } from '../views/pages.js';
+import { sendJson } from '../core/http.js';
+import { homeBody } from '../views/pages.js';
 
-export function home(req, res) {
-  sendHtml(res, 200, homePage());
+export async function home(req, res) {
+  await res.page(200, 'Home', homeBody());
 }
 
 export async function health(req, res) {

@@ -1,8 +1,10 @@
 // Minimal router: exact paths and `:param` segments, matched by method.
+// A route takes one or more handlers; all but the last are middleware
+// with the signature (req, res, next).
 export class Router {
   #routes = [];
 
-  add(method, path, handler) {
+  add(method, path, ...handlers) {
     const keys = [];
     const pattern = path
       .split('/')
@@ -14,12 +16,12 @@ export class Router {
         return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       })
       .join('/');
-    this.#routes.push({ method, regex: new RegExp(`^${pattern}/?$`), keys, handler });
+    this.#routes.push({ method, regex: new RegExp(`^${pattern}/?$`), keys, handlers });
     return this;
   }
 
-  get(path, handler) { return this.add('GET', path, handler); }
-  post(path, handler) { return this.add('POST', path, handler); }
+  get(path, ...handlers) { return this.add('GET', path, ...handlers); }
+  post(path, ...handlers) { return this.add('POST', path, ...handlers); }
 
   match(method, pathname) {
     let pathMatched = false;
@@ -29,9 +31,24 @@ export class Router {
       pathMatched = true;
       if (route.method !== method && !(method === 'HEAD' && route.method === 'GET')) continue;
       const params = {};
-      route.keys.forEach((key, i) => { params[key] = decodeURIComponent(m[i + 1]); });
-      return { handler: route.handler, params };
+      try {
+        route.keys.forEach((key, i) => { params[key] = decodeURIComponent(m[i + 1]); });
+      } catch {
+        return { handlers: null };
+      }
+      return { handlers: route.handlers, params };
     }
-    return { handler: null, methodNotAllowed: pathMatched };
+    return { handlers: null, methodNotAllowed: pathMatched };
   }
+}
+
+// Runs (req, res, next) middleware in order.
+export async function runChain(handlers, req, res) {
+  let index = -1;
+  const next = async () => {
+    index += 1;
+    const handler = handlers[index];
+    if (handler) await handler(req, res, next);
+  };
+  await next();
 }

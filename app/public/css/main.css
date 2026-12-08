@@ -32,3 +32,20 @@ body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
   .site-header { flex-direction: column; gap: 0.5rem; }
   .hero { padding: 1.5rem 0; }
 }
+
+.button, button {
+  display: inline-block; padding: 0.45rem 0.9rem; border: 1px solid var(--fg); border-radius: var(--radius);
+  background: var(--fg); color: #fff; font: inherit; cursor: pointer; text-decoration: none;
+}
+.button:hover, button:hover { opacity: 0.9; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.site-nav { align-items: center; flex-wrap: wrap; }
+.site-nav a.button { color: #fff; }
+.inline-form { display: inline; margin: 0; }
+.link-button { background: none; border: none; padding: 0; color: var(--fg); }
+.link-button:hover { color: var(--accent); }
+
+.flash { padding: 0.75rem 1rem; border-radius: var(--radius); border: 1px solid var(--border); background: #fff; }
+.flash-success { border-color: #9bd3a5; background: #eefaf0; }
+.flash-error { border-color: #e7a3a3; background: #fdf0f0; }
+.flash-info { border-color: #a9c8ec; background: #eef5fd; }
