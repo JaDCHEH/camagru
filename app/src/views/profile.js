@@ -32,6 +32,7 @@ export function profileBody({ user, csrfToken, values = {}, errors = {}, pending
         ${pendingEmail ? html`<p class="flash flash-info">We sent a confirmation link to <strong>${pendingEmail}</strong>. Your email changes once you open it.</p>` : ''}
         <form method="post" action="/profile/email" novalidate>
           ${csrfInput(csrfToken)}
+          <input type="text" class="visually-hidden" autocomplete="username" value="${user.username}" tabindex="-1" aria-hidden="true" readonly>
           ${field({ label: 'New email', name: 'email', type: 'email', value: values.email, error: e.email, attrs: 'email' })}
           ${field({ label: 'Current password', name: 'current_password', type: 'password', error: e.emailPassword, attrs: 'currentPassword' })}
           <button type="submit">Change email</button>
@@ -42,6 +43,7 @@ export function profileBody({ user, csrfToken, values = {}, errors = {}, pending
         <h2>Password</h2>
         <form method="post" action="/profile/password" novalidate>
           ${csrfInput(csrfToken)}
+          <input type="text" class="visually-hidden" autocomplete="username" value="${user.username}" tabindex="-1" aria-hidden="true" readonly>
           ${field({ label: 'Current password', name: 'current_password', type: 'password', error: e.currentPassword, attrs: 'currentPassword' })}
           ${field({ label: 'New password', name: 'password', type: 'password', error: e.password, attrs: 'newPassword', hint: PASSWORD_HINT })}
           ${field({ label: 'Confirm new password', name: 'confirm', type: 'password', error: e.confirm, attrs: 'newPassword' })}

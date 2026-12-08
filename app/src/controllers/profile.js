@@ -30,7 +30,7 @@ export async function updateAccountSettings(req, res) {
   if (!errors.username && !await updateAccount(req.user.id, { username: values.username, notifyOnComment: notify })) {
     errors.username = 'This username is already taken.';
   }
-  if (errors.username) return render(req, res, 422, { values: { account }, errors });
+  if (errors.username) return render(req, res, 200, { values: { account }, errors });
 
   await req.session.flash('success', 'Your account settings are saved.');
   return redirect(res, '/profile');
@@ -45,7 +45,7 @@ export async function requestEmailChange(req, res) {
   if (!errors.email && values.email.toLowerCase() === user.email.toLowerCase()) {
     errors.email = 'This is already your email.';
   }
-  if (Object.keys(errors).length > 0) return render(req, res, 422, { values: { email: values.email }, errors });
+  if (Object.keys(errors).length > 0) return render(req, res, 200, { values: { email: values.email }, errors });
 
   // If another account already uses the address, say nothing about it: the
   // page looks the same and no mail is sent. The confirm step re-checks too.
@@ -84,7 +84,7 @@ export async function changePassword(req, res) {
   const passwordError = rules.password(req.body.password);
   if (passwordError) errors.password = passwordError;
   else if (req.body.confirm !== req.body.password) errors.confirm = 'The two passwords do not match.';
-  if (Object.keys(errors).length > 0) return render(req, res, 422, { errors });
+  if (Object.keys(errors).length > 0) return render(req, res, 200, { errors });
 
   await updatePassword(user.id, await hashPassword(req.body.password));
   // Log out every other device, and give this one a fresh session.

@@ -3,9 +3,10 @@
 
 const buckets = new Map();
 
+// Nginx overwrites X-Real-IP with the real peer address, so clients can't
+// spoof it to dodge the limits. Without the proxy, use the socket address.
 export function clientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  return (forwarded ? forwarded.split(',')[0] : req.socket.remoteAddress || '').trim();
+  return String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').trim();
 }
 
 export function hit(key, { limit, windowMs }) {

@@ -5,6 +5,10 @@ const SECURITY_HEADERS = {
     "form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
+  // Pages carry CSRF tokens and private data: never cache them, so the back
+  // button can't show a logged-in page after logout.
+  'Cache-Control': 'no-store',
 };
 
 export function send(res, status, body, contentType) {

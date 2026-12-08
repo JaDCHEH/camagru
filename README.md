@@ -30,6 +30,27 @@ The subject allows a library only if PHP's standard library has an equivalent.
 | `pg` | PostgreSQL driver | PDO (`pdo_pgsql`) |
 | `nodemailer` | Sending email over SMTP | `mail()` |
 
+## Security
+
+| Threat | How it's handled |
+|---|---|
+| Stolen password database | Passwords hashed with `crypto.scrypt` and a per-user salt |
+| SQL injection | Every query is parameterized (`$1`, `$2`); no string building |
+| XSS | Templates escape every value by default; client JS uses `textContent`; strict Content-Security-Policy with no inline scripts |
+| CSRF | Per-session token required on every POST (form field or `X-CSRF-Token` header); `SameSite=Lax` cookie |
+| Malicious uploads | Only PNGs are accepted, fully decoded by our own codec, size and dimension limits, re-encoded before saving under a random name |
+| Accessing others' data | Ownership checks on delete and profile; editor and profile need a login |
+| Session theft | Random 32-byte ids stored hashed, `HttpOnly` cookie, new id on login/logout/password change |
+| Account enumeration | Same answers and timing for unknown users on login, sign-up and password reset |
+| Brute force | Rate limits on login, sign-up, reset, comments and uploads (keyed on the real client IP set by Nginx) |
+| Secrets in git | Only `.env.example` is committed; `.env` is git-ignored |
+
+## Tests
+
+```sh
+cd app && node --test
+```
+
 ## Layout
 
 ```

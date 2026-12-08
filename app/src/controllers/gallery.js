@@ -60,7 +60,7 @@ export async function comment(req, res) {
   else if (body.length > MAX_COMMENT) error = `Comments are limited to ${MAX_COMMENT} characters.`;
   if (error) {
     const comments = await listForImage(id);
-    return res.page(422, `Picture by ${image.username}`,
+    return res.page(200, `Picture by ${image.username}`,
       imageBody({ image, comments, user: req.user, csrfToken: req.session.csrfToken, values: { body }, errors: { body: error } }));
   }
 

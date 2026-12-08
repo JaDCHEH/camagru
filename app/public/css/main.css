@@ -153,3 +153,5 @@ a.stat:hover { color: var(--accent); }
 .comment-body { margin: 0.3rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .comment-form textarea { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
 .field.has-error textarea { border-color: #b3261e; }
+
+.editor > * { min-width: 0; }

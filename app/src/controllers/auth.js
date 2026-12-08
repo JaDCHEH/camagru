@@ -24,7 +24,7 @@ export async function signup(req, res) {
     errors.username = 'This username is already taken.';
   }
   if (Object.keys(errors).length > 0 || !valid) {
-    return res.page(422, 'Sign up', signupBody({ csrfToken: req.session.csrfToken, values, errors }));
+    return res.page(200, 'Sign up', signupBody({ csrfToken: req.session.csrfToken, values, errors }));
   }
 
   // If the email is already registered, behave exactly like a successful
@@ -32,6 +32,7 @@ export async function signup(req, res) {
   // out which addresses have an account.
   const existing = await findByEmail(values.email);
   if (existing) {
+    await hashPassword(values.password); // same work as a real sign-up, so timing doesn't leak
     await mails.alreadyRegistered(existing);
   } else {
     const user = await createUser({
@@ -41,7 +42,7 @@ export async function signup(req, res) {
     });
     if (!user) {
       errors.username = 'This username is already taken.';
-      return res.page(422, 'Sign up', signupBody({ csrfToken: req.session.csrfToken, values, errors }));
+      return res.page(200, 'Sign up', signupBody({ csrfToken: req.session.csrfToken, values, errors }));
     }
     const token = await createToken(user.id, 'verify');
     await mails.verify(user, token);
@@ -74,7 +75,7 @@ export async function login(req, res) {
   const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   const values = { username };
-  const fail = (error, status = 401) => res.page(status, 'Log in', loginBody({ csrfToken: req.session.csrfToken, values, error }));
+  const fail = (error) => res.page(200, 'Log in', loginBody({ csrfToken: req.session.csrfToken, values, error }));
 
   if (!username || !password || username.length > 20 || password.length > 128) return fail(LOGIN_ERROR);
 
@@ -85,7 +86,7 @@ export async function login(req, res) {
   if (!user.is_verified) {
     const token = await createToken(user.id, 'verify');
     await mails.verify(user, token);
-    return fail('Your account is not confirmed yet. We just sent a new confirmation link to your email.', 403);
+    return fail('Your account is not confirmed yet. We just sent a new confirmation link to your email.');
   }
 
   await req.session.login(user.id);
@@ -108,7 +109,7 @@ export async function showForgot(req, res) {
 export async function forgot(req, res) {
   const { valid, errors, values } = validate({ email: [rules.email] }, req.body);
   if (!valid) {
-    return res.page(422, 'Forgot password', forgotBody({ csrfToken: req.session.csrfToken, values, errors }));
+    return res.page(200, 'Forgot password', forgotBody({ csrfToken: req.session.csrfToken, values, errors }));
   }
   // Same answer whether or not the email has an account.
   const user = await findByEmail(values.email);
@@ -121,7 +122,7 @@ export async function forgot(req, res) {
 
 export async function showReset(req, res) {
   const raw = new URL(req.url, 'http://localhost').searchParams.get('token');
-  if (!await peekToken(raw, 'reset')) return res.page(400, 'Invalid link', invalidLinkBody());
+  if (!await peekToken(raw, 'reset')) return res.page(200, 'Invalid link', invalidLinkBody());
   await res.page(200, 'Reset password', resetBody({ csrfToken: req.session.csrfToken, token: raw }));
 }
 
@@ -130,12 +131,12 @@ export async function reset(req, res) {
   const { valid, errors, values } = validate({ password: [rules.password] }, req.body);
   if (valid && req.body.confirm !== values.password) errors.confirm = 'The two passwords do not match.';
   if (Object.keys(errors).length > 0) {
-    if (!await peekToken(raw, 'reset')) return res.page(400, 'Invalid link', invalidLinkBody());
-    return res.page(422, 'Reset password', resetBody({ csrfToken: req.session.csrfToken, token: raw, errors }));
+    if (!await peekToken(raw, 'reset')) return res.page(200, 'Invalid link', invalidLinkBody());
+    return res.page(200, 'Reset password', resetBody({ csrfToken: req.session.csrfToken, token: raw, errors }));
   }
 
   const token = await consumeToken(raw, 'reset');
-  if (!token) return res.page(400, 'Invalid link', invalidLinkBody());
+  if (!token) return res.page(200, 'Invalid link', invalidLinkBody());
 
   await updatePassword(token.user_id, await hashPassword(values.password));
   // The link proves the user owns the email, so it also confirms the account.

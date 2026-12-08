@@ -81,6 +81,7 @@ export async function destroyUserSessions(userId) {
 
 export async function purgeExpiredSessions() {
   await query('DELETE FROM sessions WHERE expires_at <= now()');
+  await query("DELETE FROM tokens WHERE expires_at <= now() - interval '7 days'");
 }
 
 export const SESSION_COOKIE = COOKIE_NAME;
