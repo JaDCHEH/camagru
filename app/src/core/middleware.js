@@ -20,9 +20,11 @@ export async function bodyParser(req, res, next) {
   req.files = [];
   if (req.method === 'GET' || req.method === 'HEAD') return next();
 
-  const type = (req.headers['content-type'] || '').toLowerCase();
+  const header = req.headers['content-type'] || '';
+  const type = header.toLowerCase();
   if (type.startsWith('multipart/form-data')) {
-    const { fields, files } = parseMultipart(await readBody(req, UPLOAD_LIMIT), type);
+    // The boundary is case-sensitive: parse it from the original header.
+    const { fields, files } = parseMultipart(await readBody(req, UPLOAD_LIMIT), header);
     req.body = fields;
     req.files = files;
   } else if (type.startsWith('application/json')) {

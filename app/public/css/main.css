@@ -1,4 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 :root {
   --bg: #fafafa;
@@ -83,3 +84,43 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
 .panel h2 { margin-top: 0; font-size: 1.15rem; }
 .field.checkbox label { font-weight: normal; display: flex; gap: 0.5rem; align-items: flex-start; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.button-secondary { background: #fff; color: var(--fg); }
+label.button { cursor: pointer; }
+
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1.5rem; align-items: start; }
+.stage { position: relative; width: 100%; height: 0; padding-bottom: 75%; background: #111; border-radius: var(--radius); overflow: hidden; }
+.stage-media, .stage-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage-overlay { pointer-events: none; }
+.mirrored { transform: scaleX(-1); }
+.stage-message { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; color: #eee; text-align: center; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0.4rem; }
+.status { min-height: 1.4em; margin: 0.25rem 0 0.75rem; color: var(--muted); }
+.status-error { color: #b3261e; }
+
+.overlay-picker { border: 1px solid var(--border); border-radius: var(--radius); background: #fff; padding: 0.75rem 1rem 1rem; }
+.overlay-picker legend { font-weight: 600; padding: 0 0.3rem; }
+.overlay-picker ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.6rem; }
+.overlay-picker input { position: absolute; opacity: 0; }
+.overlay-picker label { display: flex; flex-direction: column; gap: 0.25rem; border: 2px solid var(--border); border-radius: 8px; padding: 0.3rem; cursor: pointer; font-size: 0.85rem; text-align: center; }
+.overlay-picker img { width: 100%; height: auto; border-radius: 4px; background-color: #eee;
+  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+  background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0; }
+.overlay-picker input:checked + label { border-color: var(--accent); background: #fff8e0; }
+.overlay-picker input:focus-visible + label { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.editor-side { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.editor-side h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+.thumbs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; max-height: 75vh; overflow-y: auto; }
+.thumb { position: relative; }
+.thumb img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.thumb-delete { position: absolute; top: 0.4rem; right: 0.4rem; padding: 0.25rem 0.55rem; font-size: 0.8rem; background: rgba(0,0,0,0.65); border-color: transparent; }
+.thumb-delete.confirm { background: #b3261e; }
+
+@media (max-width: 800px) {
+  .editor { grid-template-columns: 1fr; }
+  .thumbs { flex-direction: row; overflow-x: auto; max-height: none; }
+  .thumb { flex: 0 0 160px; }
+}

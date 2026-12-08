@@ -7,6 +7,7 @@ import { errorBody } from './views/pages.js';
 import { home, health } from './controllers/home.js';
 import * as auth from './controllers/auth.js';
 import * as profile from './controllers/profile.js';
+import * as editor from './controllers/editor.js';
 
 const MINUTE = 60 * 1000;
 
@@ -26,7 +27,10 @@ export const router = new Router()
   .post('/profile/account', requireAuth, profile.updateAccountSettings)
   .post('/profile/email', requireAuth, rateLimit('email-change', 10, 15 * MINUTE), profile.requestEmailChange)
   .post('/profile/password', requireAuth, rateLimit('password-change', 10, 15 * MINUTE), profile.changePassword)
-  .get('/confirm-email', profile.confirmEmailChange);
+  .get('/confirm-email', profile.confirmEmailChange)
+  .get('/editor', requireAuth, editor.show)
+  .post('/api/images', requireAuth, rateLimit('create-image', 30, MINUTE), editor.create)
+  .post('/api/images/:id/delete', requireAuth, editor.remove);
 
 const STATUS_TEXT = { 401: 'You need to log in.', 422: 'Please fix the form.', 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };
 
