@@ -1,11 +1,12 @@
 import { Router, runChain } from './core/router.js';
 import { HttpError } from './core/request.js';
 import { sendHtml, sendJson } from './core/http.js';
-import { bodyParser, csrf, guestOnly, rateLimit, session, wantsJson } from './core/middleware.js';
+import { bodyParser, csrf, guestOnly, rateLimit, requireAuth, session, wantsJson } from './core/middleware.js';
 import { layout } from './views/layout.js';
 import { errorBody } from './views/pages.js';
 import { home, health } from './controllers/home.js';
 import * as auth from './controllers/auth.js';
+import * as profile from './controllers/profile.js';
 
 const MINUTE = 60 * 1000;
 
@@ -20,7 +21,12 @@ export const router = new Router()
   .get('/forgot-password', guestOnly, auth.showForgot)
   .post('/forgot-password', guestOnly, rateLimit('forgot', 5, 15 * MINUTE), auth.forgot)
   .get('/reset-password', auth.showReset)
-  .post('/reset-password', rateLimit('reset', 10, 15 * MINUTE), auth.reset);
+  .post('/reset-password', rateLimit('reset', 10, 15 * MINUTE), auth.reset)
+  .get('/profile', requireAuth, profile.show)
+  .post('/profile/account', requireAuth, profile.updateAccountSettings)
+  .post('/profile/email', requireAuth, rateLimit('email-change', 10, 15 * MINUTE), profile.requestEmailChange)
+  .post('/profile/password', requireAuth, rateLimit('password-change', 10, 15 * MINUTE), profile.changePassword)
+  .get('/confirm-email', profile.confirmEmailChange);
 
 const STATUS_TEXT = { 401: 'You need to log in.', 422: 'Please fix the form.', 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };
 

@@ -78,3 +78,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .field .error { color: #b3261e; }
 .field.has-error input { border-color: #b3261e; }
 .auth-card button[type="submit"] { width: 100%; padding: 0.65rem; }
+
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: start; }
+.panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.panel h2 { margin-top: 0; font-size: 1.15rem; }
+.field.checkbox label { font-weight: normal; display: flex; gap: 0.5rem; align-items: flex-start; }

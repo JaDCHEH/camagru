@@ -46,3 +46,30 @@ export async function markVerified(id) {
 export async function updatePassword(id, passwordHash) {
   await query('UPDATE users SET password_hash = $2 WHERE id = $1', [id, passwordHash]);
 }
+
+export async function findByIdWithHash(id) {
+  const { rows } = await query(`SELECT ${PUBLIC_COLUMNS}, password_hash FROM users WHERE id = $1`, [id]);
+  return rows[0] || null;
+}
+
+// Returns false if the username was taken in the meantime.
+export async function updateAccount(id, { username, notifyOnComment }) {
+  try {
+    await query('UPDATE users SET username = $2, notify_on_comment = $3 WHERE id = $1', [id, username, notifyOnComment]);
+    return true;
+  } catch (err) {
+    if (err.code === '23505') return false;
+    throw err;
+  }
+}
+
+// Returns false if the email is used by another account.
+export async function updateEmail(id, email) {
+  try {
+    const { rowCount } = await query('UPDATE users SET email = $2 WHERE id = $1', [id, email]);
+    return rowCount === 1;
+  } catch (err) {
+    if (err.code === '23505') return false;
+    throw err;
+  }
+}

@@ -60,6 +60,25 @@ export const mails = {
     });
   },
 
+  confirmEmailChange(user, newEmail, token) {
+    const url = `${APP_URL}/confirm-email?token=${encodeURIComponent(token)}`;
+    return sendMail({
+      to: newEmail,
+      subject: 'Confirm your new Camagru email',
+      text: `Hi ${user.username},\n\nOpen this link to use this address for your Camagru account (valid for 24 hours):\n${url}\n\nIf you didn't ask for this, ignore this email.`,
+      htmlBody: html`<p>Hi ${user.username},</p><p>Confirm that you want to use this address for your Camagru account. The link is valid for 24 hours.</p>${button(url, 'Confirm my new email')}<p>If you didn't ask for this, ignore this email.</p>`,
+    });
+  },
+
+  emailChangeRequested(user, newEmail) {
+    return sendMail({
+      to: user.email,
+      subject: 'Your Camagru email is about to change',
+      text: `Hi ${user.username},\n\nSomeone asked to change the email of your Camagru account to ${newEmail}. It will only change once that address is confirmed.\nIf it wasn't you, change your password right away.`,
+      htmlBody: html`<p>Hi ${user.username},</p><p>Someone asked to change the email of your Camagru account to <strong>${newEmail}</strong>. It will only change once that address is confirmed.</p><p>If it wasn't you, change your password right away.</p>`,
+    });
+  },
+
   alreadyRegistered(user) {
     const url = `${APP_URL}/forgot-password`;
     return sendMail({

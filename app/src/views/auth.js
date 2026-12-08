@@ -33,6 +33,8 @@ function renderInput(id, name, type, value, attrsKey, invalid, hint) {
     ${invalid ? html`aria-invalid="true"` : ''}>`;
 }
 
+export { field };
+
 export function signupBody({ csrfToken, values = {}, errors = {} }) {
   return html`
     <section class="auth-card">
