@@ -67,3 +67,14 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 }
 .overlay-card span { padding: 0.5rem 0.75rem; font-size: 0.95rem; }
+
+.auth-card { max-width: 420px; margin: 1rem auto; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+.auth-card h1 { margin-top: 0; font-size: 1.5rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
+.field label { font-weight: 600; }
+.field input { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field .hint { color: var(--muted); }
+.field .error { color: #b3261e; }
+.field.has-error input { border-color: #b3261e; }
+.auth-card button[type="submit"] { width: 100%; padding: 0.65rem; }

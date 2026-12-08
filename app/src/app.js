@@ -1,15 +1,21 @@
 import { Router, runChain } from './core/router.js';
 import { HttpError } from './core/request.js';
 import { sendHtml, sendJson } from './core/http.js';
-import { bodyParser, csrf, session, wantsJson } from './core/middleware.js';
+import { bodyParser, csrf, guestOnly, rateLimit, session, wantsJson } from './core/middleware.js';
 import { layout } from './views/layout.js';
 import { errorBody } from './views/pages.js';
 import { home, health } from './controllers/home.js';
+import * as auth from './controllers/auth.js';
+
+const MINUTE = 60 * 1000;
 
 export const router = new Router()
-  .get('/', home);
+  .get('/', home)
+  .get('/signup', guestOnly, auth.showSignup)
+  .post('/signup', guestOnly, rateLimit('signup', 10, 15 * MINUTE), auth.signup)
+  .get('/verify', auth.verify);
 
-const STATUS_TEXT = { 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };
+const STATUS_TEXT = { 422: 'Please fix the form.', 400: 'Bad request.', 403: 'Forbidden.', 404: 'This page does not exist.', 405: 'Method not allowed.', 413: 'That upload is too large.', 429: 'Too many requests.', 500: 'Something went wrong.' };
 
 async function sendError(req, res, status, message = STATUS_TEXT[status] || 'Error.') {
   if (res.headersSent) return res.end();
